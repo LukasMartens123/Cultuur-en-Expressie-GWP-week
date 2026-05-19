@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GWP — Lukas Martens</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surf: #ffffff;
+    --card: #ffffff;
+    --acc: #0077cc;
+    --acc2: #e0005e;
+    --tx: #1a1a2e;
+    --mu: #5a6080;
+    --br: rgba(0,119,204,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--tx); font-family: 'Syne', sans-serif; overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,119,204,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,119,204,0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 2.5rem;
+    background: rgba(244,246,251,0.93);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--br);
+  }
+  .logo { font-family: 'Space Mono', monospace; font-size: .75rem; color: var(--acc); letter-spacing: .18em; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; flex-wrap: wrap; }
+  .nav-links a { text-decoration: none; color: var(--mu); font-size: .72rem; font-family: 'Space Mono', monospace; letter-spacing: .07em; transition: color .2s; }
+  .nav-links a:hover { color: var(--acc); }
+  section { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 8rem 3rem 4rem; overflow: hidden; }
+  .hero-label { font-family: 'Space Mono', monospace; font-size: .75rem; color: var(--acc); letter-spacing: .22em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 5.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; margin-bottom: 1.6rem; }
+  .hero h1 span { color: var(--acc); }
+  .hero > p { max-width: 540px; color: var(--mu); font-size: 1.05rem; line-height: 1.75; margin-bottom: 2.5rem; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: .65rem; }
+  .badge { padding: .38rem 1rem; border: 1px solid var(--br); border-radius: 100px; font-family: 'Space Mono', monospace; font-size: .68rem; color: var(--acc); letter-spacing: .1em; text-transform: uppercase; background: rgba(0,119,204,0.06); }
+  .glow-blob { position: absolute; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(ellipse,rgba(0,119,204,.08) 0%,transparent 70%); top: -80px; right: -120px; pointer-events: none; }
+  .glow-blob2 { position: absolute; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(ellipse,rgba(224,0,94,.05) 0%,transparent 70%); bottom: 0; left: -80px; pointer-events: none; }
+
+  /* SECTIONS */
+  .section { padding: 5rem 3rem; }
+  .surf-bg { background: #eef2f9; }
+  .section-label { font-family: 'Space Mono', monospace; font-size: .7rem; color: var(--acc); letter-spacing: .2em; text-transform: uppercase; margin-bottom: .8rem; }
+  .section h2 { font-size: clamp(1.7rem, 3.5vw, 2.6rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 2.2rem; }
+
+  /* CARDS */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; }
+  .card { background: var(--card); border: 1px solid var(--br); border-radius: 16px; padding: 1.6rem; box-shadow: 0 2px 12px rgba(0,119,204,0.06); transition: border-color .25s, box-shadow .25s; }
+  .card:hover { border-color: rgba(0,119,204,.35); box-shadow: 0 4px 20px rgba(0,119,204,.1); }
+  .card-icon { font-size: 1.7rem; margin-bottom: .9rem; }
+  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+  .card p { color: var(--mu); font-size: .87rem; line-height: 1.65; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .about-text p { color: var(--mu); font-size: .97rem; line-height: 1.78; margin-bottom: 1.1rem; }
+  .stat-box { background: var(--card); border: 1px solid var(--br); border-radius: 16px; padding: 1.8rem; display: flex; flex-direction: column; gap: 1.4rem; box-shadow: 0 2px 16px rgba(0,119,204,0.07); }
+  .stat { display: flex; flex-direction: column; gap: .15rem; }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--acc); letter-spacing: -.03em; }
+  .stat-label { font-size: .78rem; color: var(--mu); font-family: 'Space Mono', monospace; letter-spacing: .08em; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 2.4rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--acc), var(--acc2), transparent); border-radius: 2px; }
+  .tday { position: relative; margin-bottom: 2.2rem; }
+  .tday::before { content: ''; position: absolute; left: -2.7rem; top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px rgba(0,119,204,0.15); }
+  .tday-label { font-family: 'Space Mono', monospace; font-size: .68rem; color: var(--acc); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .35rem; }
+  .tday h3 { font-size: .98rem; font-weight: 600; margin-bottom: .35rem; }
+  .tday p { color: var(--mu); font-size: .86rem; line-height: 1.62; }
+
+  /* UURROOSTER TABLE */
+  .uur-table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .83rem; }
+  .uur-table th { font-family: 'Space Mono', monospace; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); border-bottom: 2px solid var(--br); padding: .5rem .7rem; text-align: left; }
+  .uur-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--br); color: var(--mu); vertical-align: top; }
+  .uur-table td:first-child { font-family: 'Space Mono', monospace; font-size: .72rem; color: var(--acc); white-space: nowrap; font-weight: 700; }
+  .uur-table tr:last-child td { border-bottom: none; }
+  .uur-table tr:hover td { background: rgba(0,119,204,0.03); }
+  .day-block { background: var(--card); border: 1px solid var(--br); border-radius: 14px; padding: 1.4rem; margin-bottom: 1.2rem; box-shadow: 0 1px 8px rgba(0,119,204,0.05); }
+  .day-title { font-weight: 700; font-size: .9rem; margin-bottom: .8rem; color: var(--tx); display: flex; align-items: center; gap: .6rem; }
+  .day-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); display: inline-block; }
+
+  /* BEDRIJVEN */
+  .bedrijf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.1rem; }
+  .bedrijf-card { background: var(--card); border: 1px solid var(--br); border-radius: 16px; padding: 1.6rem; box-shadow: 0 2px 12px rgba(0,119,204,0.06); }
+  .bedrijf-card h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: .3rem; color: var(--acc); }
+  .bedrijf-card .sub { font-family: 'Space Mono', monospace; font-size: .68rem; color: var(--mu); letter-spacing: .08em; margin-bottom: .9rem; }
+  .bedrijf-card p { color: var(--mu); font-size: .86rem; line-height: 1.62; margin-bottom: .7rem; }
+  .vraag-list { list-style: none; padding: 0; }
+  .vraag-list li { font-size: .83rem; color: var(--mu); padding: .3rem 0; padding-left: 1.1rem; position: relative; line-height: 1.5; }
+  .vraag-list li::before { content: '→'; position: absolute; left: 0; color: var(--acc); font-size: .8rem; }
+
+  /* BUDGET */
+  .budget-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .budget-table th { font-family: 'Space Mono', monospace; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); border-bottom: 2px solid var(--br); padding: .6rem .8rem; text-align: left; }
+  .budget-table td { padding: .6rem .8rem; border-bottom: 1px solid var(--br); color: var(--mu); }
+  .budget-table td:last-child { text-align: right; font-family: 'Space Mono', monospace; font-weight: 700; color: var(--tx); }
+  .budget-table tr:last-child td { border-bottom: none; font-weight: 700; color: var(--tx); }
+  .budget-table .totaal td { border-top: 2px solid var(--br); font-weight: 800; color: var(--tx); }
+  .budget-box { background: var(--card); border: 1px solid var(--br); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,119,204,0.06); }
+
+  /* RISICO */
+  .risico-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.1rem; }
+  .risico-card { background: var(--card); border: 1px solid var(--br); border-radius: 14px; padding: 1.4rem; }
+  .risico-card .risk-label { font-family: 'Space Mono', monospace; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: #cc4400; margin-bottom: .4rem; }
+  .risico-card h3 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+  .risico-card p { color: var(--mu); font-size: .84rem; line-height: 1.6; }
+  .planb { margin-top: .6rem; padding: .6rem .9rem; background: rgba(0,119,204,0.06); border-radius: 8px; font-size: .82rem; color: var(--acc); }
+  .planb strong { display: block; font-size: .68rem; font-family: 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .2rem; }
+
+  /* CHARTER */
+  .charter-box { background: var(--card); border: 2px solid var(--br); border-radius: 18px; padding: 2.2rem; box-shadow: 0 2px 20px rgba(0,119,204,0.08); max-width: 780px; }
+  .charter-box h3 { font-size: 1rem; font-weight: 700; color: var(--acc); margin-bottom: .6rem; margin-top: 1.4rem; font-family: 'Space Mono', monospace; letter-spacing: .07em; text-transform: uppercase; font-size: .72rem; }
+  .charter-box h3:first-child { margin-top: 0; }
+  .charter-box p { color: var(--mu); font-size: .9rem; line-height: 1.7; margin-bottom: .4rem; }
+  .charter-divider { border: none; border-top: 1px solid var(--br); margin: 1.2rem 0; }
+
+  /* TECH */
+  .tech-grid { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+  .tech-tag { padding: .42rem .95rem; background: rgba(0,119,204,.07); border: 1px solid rgba(0,119,204,.18); border-radius: 8px; font-family: 'Space Mono', monospace; font-size: .72rem; color: var(--acc); letter-spacing: .07em; }
+
+  footer { border-top: 1px solid var(--br); padding: 2.2rem 3rem; display: flex; justify-content: space-between; align-items: center; color: var(--mu); font-size: .78rem; font-family: 'Space Mono', monospace; letter-spacing: .06em; background: var(--surf); position: relative; z-index: 1; }
+
+  @media (max-width: 720px) {
+    nav { padding: .9rem 1.4rem; }
+    .nav-links { gap: 1rem; }
+    .hero, .section { padding-left: 1.4rem; padding-right: 1.4rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: .8rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">LM · GWP 2025</div>
+  <ul class="nav-links">
+    <li><a href="#over">Over</a></li>
+    <li><a href="#project">Project</a></li>
+    <li><a href="#week">Planning</a></li>
+    <li><a href="#bedrijven">Bedrijven</a></li>
+    <li><a href="#budget">Budget</a></li>
+    <li><a href="#risico">Risico</a></li>
+    <li><a href="#charter">Charter</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow-blob"></div>
+  <div class="glow-blob2"></div>
+  <p class="hero-label">Geïntegreerde Werkperiode · APDA · Droom GWP</p>
+  <h1>Hallo, ik ben<br><span>Lukas Martens</span></h1>
+  <p>Mijn droom-GWP: een week lang een robot bouwen van nul tot volledig geprogrammeerd — met bezoeken aan Google, VIVES en KTA Brugge.</p>
+  <div class="badge-row">
+    <span class="badge">Applicatie & Databeheer</span>
+    <span class="badge">1 week · Brugge</span>
+    <span class="badge">Robot bouwen</span>
+    <span class="badge">Google Datacenter</span>
+    <span class="badge">Hogeschool VIVES</span>
+    <span class="badge">KTA Brugge</span>
+  </div>
+</section>
+
+<!-- OVER MIJ -->
+<section class="section" id="over">
+  <p class="section-label">01 · Over mij</p>
+  <h2>Wie ben ik?</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Mijn naam is <strong>Lukas Martens</strong> en ik volg de richting <strong>Applicatie- en Databeheer (APDA)</strong> in de derde graad. In mijn opleiding leer ik hoe ik applicaties ontwikkel, data beheer en systemen opzet op een professionele manier.</p>
+      <p>De Geïntegreerde Werkperiode is een kans om alles wat ik geleerd heb buiten de schoolmuren toe te passen. Mijn droom-GWP combineert robotica, programmeren, databeheer en bedrijfsbezoeken in één intensieve week.</p>
+      <p>Ik werk aan dit project <strong>solo</strong> — van planning tot uitvoering.</p>
+    </div>
+    <div class="stat-box">
+      <div class="stat"><span class="stat-num">APDA</span><span class="stat-label">Richting · 3de graad</span></div>
+      <div class="stat"><span class="stat-num">1 week</span><span class="stat-label">Duur GWP</span></div>
+      <div class="stat"><span class="stat-num">3</span><span class="stat-label">Externe locaties</span></div>
+      <div class="stat"><span class="stat-num">Solo</span><span class="stat-label">Individueel project</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT -->
+<section class="section surf-bg" id="project">
+  <p class="section-label">02 · Het project</p>
+  <h2>Wat ga ik doen & leren?</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>Robot bouwen</h3>
+      <p>Ik bouw stap voor stap een werkende robot met Arduino. Ik leer hoe hardware en software samenwerken — iets wat je nooit in een gewone les doet.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <h3>Bedrijfsbezoeken</h3>
+      <p>Ik bezoek het Google Datacenter in Brugge en de Hogeschool VIVES. Zo zie ik hoe professionals werken met data en technologie op grote schaal.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💻</div>
+      <h3>Coderen in de praktijk</h3>
+      <p>Op KTA Brugge codeer ik de robot volledig zelf. Andere leerlingen doen mee aan de workshop — kennis delen in een echte setting.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h3>Projectmanagement</h3>
+      <p>Ik plan de hele week zelf: budget, logistiek, tijdschema en risicoanalyse. Vaardigheden die je niet uit een handboek leert.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗄️</div>
+      <h3>Databeheer live</h3>
+      <p>Bij het Google Datacenter zie ik hoe data op grote schaal beheerd en beveiligd wordt — rechtstreeks gelinkt aan mijn APDA-richting.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎓</div>
+      <h3>Hoger onderwijs verkennen</h3>
+      <p>Bij VIVES ontdek ik hoe mijn opleiding aansluit op hogere studies in IT en informatica — nuttig voor mijn toekomstplanning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WEEKPLANNING -->
+<section class="section" id="week">
+  <p class="section-label">03 · Weekplanning</p>
+  <h2>Dag per dag, uur per uur</h2>
+
+  <div class="day-block">
+    <div class="day-title"><span class="day-dot"></span> Maandag — KTA Brugge · Opstart & Hardware</div>
+    <table class="uur-table">
+      <thead><tr><th>Tijdstip</th><th>Activiteit</th></tr></thead>
+      <tbody>
+        <tr><td>08:30</td><td>Aankomst KTA Brugge · ontvangst en briefing van de week</td></tr>
+        <tr><td>09:00</td><td>Introductie robotica: wat is Arduino, hoe werkt een microcontroller?</td></tr>
+        <tr><td>10:30</td><td>Korte pauze</td></tr>
+        <tr><td>10:45</td><td>Hardware opbouwen: motoren, sensoren en bedrading aansluiten</td></tr>
+        <tr><td>12:30</td><td>Middagpauze</td></tr>
+        <tr><td>13:15</td><td>Eerste testen van de hardware — werkt alles correct?</td></tr>
+        <tr><td>15:00</td><td>Dagrapport schrijven: wat werkt, wat niet, wat morgen?</td></tr>
+        <tr><td>16:00</td><td>Einde dag</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="day-block">
+    <div class="day-title"><span class="day-dot"></span> Dinsdag — Google Datacenter Brugge · Databeheer in het wild</div>
+    <table class="uur-table">
+      <thead><tr><th>Tijdstip</th><th>Activiteit</th></tr></thead>
+      <tbody>
+        <tr><td>08:30</td><td>Vertrek KTA Brugge richting Google Datacenter (± 15 min fietsen)</td></tr>
+        <tr><td>09:00</td><td>Ontvangst & introductie door Google medewerker</td></tr>
+        <tr><td>09:30</td><td>Rondleiding datacenter: servers, koeling, beveiliging en netwerkinfrastructuur</td></tr>
+        <tr><td>11:00</td><td>Q&A sessie: vragen stellen aan professionals (zie sectie Bedrijven)</td></tr>
+        <tr><td>12:00</td><td>Middagpauze ter plaatse</td></tr>
+        <tr><td>13:00</td><td>Workshop: "Hoe wordt data op schaal beheerd?" — praktijkcase van Google</td></tr>
+        <tr><td>14:30</td><td>Terugkeer naar KTA Brugge</td></tr>
+        <tr><td>15:00</td><td>Verwerking: notities uitschrijven, koppeling maken met APDA-leerstof</td></tr>
+        <tr><td>16:00</td><td>Einde dag</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="day-block">
+    <div class="day-title"><span class="day-dot"></span> Woensdag — KTA Brugge · Software & Eerste Code</div>
+    <table class="uur-table">
+      <thead><tr><th>Tijdstip</th><th>Activiteit</th></tr></thead>
+      <tbody>
+        <tr><td>08:30</td><td>Aankomst KTA Brugge · terugblik op dinsdag</td></tr>
+        <tr><td>09:00</td><td>Start programmeren: Arduino IDE instellen, eerste sketch schrijven</td></tr>
+        <tr><td>10:30</td><td>Korte pauze</td></tr>
+        <tr><td>10:45</td><td>Robot laten rijden: motoraansturing coderen en debuggen</td></tr>
+        <tr><td>12:30</td><td>Middagpauze</td></tr>
+        <tr><td>13:15</td><td>Sensordata inlezen en verwerken (afstandssensor, lijnvolger...)</td></tr>
+        <tr><td>15:00</td><td>Testen en verfijnen van de code</td></tr>
+        <tr><td>16:00</td><td>Einde dag</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="day-block">
+    <div class="day-title"><span class="day-dot"></span> Donderdag — Hogeschool VIVES · Hoger onderwijs & verfijning</div>
+    <table class="uur-table">
+      <thead><tr><th>Tijdstip</th><th>Activiteit</th></tr></thead>
+      <tbody>
+        <tr><td>08:30</td><td>Vertrek naar Hogeschool VIVES Brugge (± 20 min bus)</td></tr>
+        <tr><td>09:00</td><td>Ontvangst door docenten IT-opleiding VIVES</td></tr>
+        <tr><td>09:30</td><td>Rondleiding labo's: IoT-lab, netwerklabo en softwarelab</td></tr>
+        <tr><td>10:30</td><td>Gastlezing: "Van APDA naar hogere studies IT" — wat verwacht de hogeschool?</td></tr>
+        <tr><td>12:00</td><td>Middagpauze op campus</td></tr>
+        <tr><td>13:00</td><td>Hands-on sessie in het IoT-lab: eigen robot koppelen aan VIVES-omgeving</td></tr>
+        <tr><td>14:30</td><td>Q&A met studenten en docenten</td></tr>
+        <tr><td>15:00</td><td>Terugkeer KTA Brugge · workshop voorbereiden voor vrijdag</td></tr>
+        <tr><td>16:00</td><td>Einde dag</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="day-block">
+    <div class="day-title"><span class="day-dot"></span> Vrijdag — KTA Brugge · Workshop & Demo</div>
+    <table class="uur-table">
+      <thead><tr><th>Tijdstip</th><th>Activiteit</th></tr></thead>
+      <tbody>
+        <tr><td>08:30</td><td>Aankomst KTA Brugge · alles klaarleggen voor de workshop</td></tr>
+        <tr><td>09:00</td><td>Workshop start: andere leerlingen ontvangen en introduceren tot de robot</td></tr>
+        <tr><td>09:30</td><td>Deelnemers coderen de robot zelf, met mijn begeleiding stap voor stap</td></tr>
+        <tr><td>11:30</td><td>Demo-moment: elke leerling toont wat zijn/haar robot doet</td></tr>
+        <tr><td>12:30</td><td>Middagpauze</td></tr>
+        <tr><td>13:15</td><td>Reflectie & evaluatie: wat heeft iedereen geleerd deze week?</td></tr>
+        <tr><td>14:00</td><td>Eindpresentatie voor leerkrachten: terugkoppeling op de GWP-week</td></tr>
+        <tr><td>15:00</td><td>Opruimen en afsluiting</td></tr>
+        <tr><td>16:00</td><td>Einde GWP-week</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- BEDRIJVEN -->
+<section class="section surf-bg" id="bedrijven">
+  <p class="section-label">04 · Externe locaties</p>
+  <h2>Bedrijven & organisaties</h2>
+  <div class="bedrijf-grid">
+
+    <div class="bedrijf-card">
+      <h3>KTA Brugge</h3>
+      <p class="sub">Technisch Atheneum · Basis- & workshoplocatie</p>
+      <p>KTA Brugge is de thuisbasis van de GWP-week. De technische infrastructuur (labo's, computers, Arduino-materiaal) is beschikbaar voor het robot-project en de vrijdagworkshop.</p>
+      <p><strong style="font-size:.78rem;color:var(--tx);">Relevantie:</strong> Vertrouwde omgeving met technische apparatuur, ideaal om te bouwen en te coderen.</p>
+      <ul class="vraag-list">
+        <li>Welk Arduino-materiaal is beschikbaar voor de week?</li>
+        <li>Kan ik de robotica-lokaal reserveren voor vrijdag?</li>
+        <li>Zijn er technische begeleiders aanwezig indien nodig?</li>
+      </ul>
+    </div>
+
+    <div class="bedrijf-card">
+      <h3>Google Datacenter Brugge</h3>
+      <p class="sub">Grote Heerweg, Brugge · Datacenter & Workshop</p>
+      <p>Google heeft een groot datacenter in Brugge. Dit is een unieke kans om te zien hoe data op wereldschaal beheerd en beveiligd wordt — direct gelinkt aan de databeheer-component van APDA.</p>
+      <p><strong style="font-size:.78rem;color:var(--tx);">Relevantie:</strong> Professioneel databeheer, serverinfrastructuur en beveiliging in de praktijk.</p>
+      <ul class="vraag-list">
+        <li>Hoe wordt data redundant opgeslagen en beveiligd?</li>
+        <li>Welke programmeertalen en tools gebruiken jullie dagelijks?</li>
+        <li>Hoe ziet een typische dag eruit als data-engineer bij Google?</li>
+        <li>Welke studies/opleiding zijn nuttig voor een job hier?</li>
+      </ul>
+    </div>
+
+    <div class="bedrijf-card">
+      <h3>Hogeschool VIVES</h3>
+      <p class="sub">Campus Brugge · Gastlezing & IoT-lab</p>
+      <p>VIVES biedt IT-opleidingen aan die perfect aansluiten op APDA. Een bezoek aan hun labo's en een gesprek met docenten geeft inzicht in wat er na het secundair onderwijs mogelijk is.</p>
+      <p><strong style="font-size:.78rem;color:var(--tx);">Relevantie:</strong> Hogere studies in IT, IoT en software engineering — de logische vervolgstap na APDA.</p>
+      <ul class="vraag-list">
+        <li>Welke IT-opleidingen sluiten het best aan op APDA?</li>
+        <li>Hoe werkt het IoT-lab en wat bouwen studenten daar?</li>
+        <li>Kan ik mijn Arduino-robot koppelen aan jullie IoT-infrastructuur?</li>
+        <li>Wat verwachten jullie van eerstejaars studenten qua voorkennis?</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- BUDGET -->
+<section class="section" id="budget">
+  <p class="section-label">05 · Logistiek & Budget</p>
+  <h2>Kosten binnen €500</h2>
+  <div class="budget-box">
+    <table class="budget-table">
+      <thead>
+        <tr>
+          <th>Post</th>
+          <th>Beschrijving</th>
+          <th>Kost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Arduino Starter Kit</td><td>Arduino Uno, motoren, sensoren, bedrading — basis robotica kit</td><td>€ 45,00</td></tr>
+        <tr><td>Extra onderdelen</td><td>Wielen, chassis, extra sensoren (afstand, lijn)</td><td>€ 25,00</td></tr>
+        <tr><td>Fietsverplaatsing</td><td>KTA → Google Datacenter (gratis, per fiets)</td><td>€ 0,00</td></tr>
+        <tr><td>Busticket VIVES</td><td>Retour KTA Brugge → VIVES campus (De Lijn dagpas)</td><td>€ 3,50</td></tr>
+        <tr><td>Google Datacenter bezoek</td><td>Educatief bezoek (gratis voor scholen na aanvraag)</td><td>€ 0,00</td></tr>
+        <tr><td>VIVES rondleiding</td><td>Gratis voor secundaire leerlingen op aanvraag</td><td>€ 0,00</td></tr>
+        <tr><td>Eten & drinken</td><td>5 dagen lunch (eigen brood + drankje)</td><td>€ 20,00</td></tr>
+        <tr><td>Printkosten</td><td>Werkbladen workshop vrijdag, stappenplan robot</td><td>€ 8,00</td></tr>
+        <tr><td>Reserve</td><td>Onvoorziene kosten of extra materiaal</td><td>€ 30,00</td></tr>
+        <tr class="totaal"><td><strong>Totaal</strong></td><td></td><td><strong>€ 131,50</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:1rem;color:var(--mu);font-size:.84rem;">✅ Ruim binnen het fictief budget van <strong>€ 500</strong>. Resterende marge: <strong>€ 368,50</strong> voor eventuele extra activiteiten of materiaal.</p>
+</section>
+
+<!-- RISICOANALYSE -->
+<section class="section surf-bg" id="risico">
+  <p class="section-label">06 · Risicoanalyse</p>
+  <h2>Wat als er iets misgaat?</h2>
+  <div class="risico-grid">
+
+    <div class="risico-card">
+      <p class="risk-label">⚠ Risico 1</p>
+      <h3>Google zegt bezoek af</h3>
+      <p>Het datacenter geeft geen toestemming voor een schoolbezoek of heeft geen beschikbaarheid die week.</p>
+      <div class="planb"><strong>Plan B</strong>Google organiseert ook online rondleidingen en webinars via Google for Education. Alternatief: bezoek aan het datacenter van Telenet of Nucleus in Gent (ook gratis voor scholen).</div>
+    </div>
+
+    <div class="risico-card">
+      <p class="risk-label">⚠ Risico 2</p>
+      <h3>Arduino-hardware werkt niet</h3>
+      <p>Een onderdeel is defect of de robot rijdt niet correct door een hardwarefout.</p>
+      <div class="planb"><strong>Plan B</strong>Extra onderdelen liggen klaar in de reserve-budget. KTA Brugge heeft eigen elektronica-materiaal. Simulatie via Tinkercad (online Arduino-simulator) als noodoplossing.</div>
+    </div>
+
+    <div class="risico-card">
+      <p class="risk-label">⚠ Risico 3</p>
+      <h3>VIVES heeft geen tijd</h3>
+      <p>De hogeschool kan die week geen rondleiding of gastlezing inplannen.</p>
+      <div class="planb"><strong>Plan B</strong>Online infosessie via Teams met een VIVES-docent. Alternatief: bezoek aan hogeschool HOWEST in Brugge (ook IT-opleiding, zelfde stad).</div>
+    </div>
+
+    <div class="risico-card">
+      <p class="risk-label">⚠ Risico 4</p>
+      <h3>Workshop vrijdag mislukt</h3>
+      <p>Te weinig deelnemers of leerlingen begrijpen de code niet en de workshop loopt vast.</p>
+      <div class="planb"><strong>Plan B</strong>Werkbladen met stap-voor-stap instructies liggen klaar (zie printkosten). Workshop kan ook gedaan worden met enkel de leerkracht als publiek als einddemonstatie.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECT CHARTER -->
+<section class="section" id="charter">
+  <p class="section-label">07 · Project Charter</p>
+  <h2>Formeel projectdocument</h2>
+  <div class="charter-box">
+
+    <h3>Titel & Visie</h3>
+    <p><strong>Titel:</strong> "Van nul tot robot" — een week robotica, databeheer en kennisdeling in Brugge</p>
+    <p><strong>Visie:</strong> Tijdens deze GWP-week bouw ik een volledig werkende robot — van hardware tot geprogrammeerde software — en deel ik die kennis op het einde met andere leerlingen via een hands-on workshop. Tegelijk bezoek ik professionele omgevingen (Google Datacenter, VIVES) om te zien hoe APDA-kennis in de echte wereld toegepast wordt.</p>
+    <p><strong>Wat leer ik dat ik normaal niet leer?</strong> Projectmanagement, hardware-programmatie, professioneel klantencontact leggen met bedrijven, budgetbeheer en les geven aan anderen.</p>
+
+    <hr class="charter-divider">
+
+    <h3>Externe Componenten</h3>
+    <p><strong>Google Datacenter Brugge</strong> — bezoek op dinsdag. Relevant omdat databeheer de kern is van APDA. Ik stel vragen over dataredundantie, beveiliging en dagelijkse werking als data-engineer.</p>
+    <p><strong>Hogeschool VIVES Brugge</strong> — bezoek op donderdag. Relevant om te zien hoe APDA aansluit op hogere studies IT. Ik gebruik hun IoT-lab en stel vragen over studiekeuze en verwachte voorkennis.</p>
+    <p><strong>KTA Brugge</strong> — basis van de hele week. Gebruik van labo's, materiaal en ruimte voor de vrijdagworkshop.</p>
+
+    <hr class="charter-divider">
+
+    <h3>Planning (overzicht)</h3>
+    <p><strong>Maandag:</strong> Hardware opbouw robot — KTA Brugge</p>
+    <p><strong>Dinsdag:</strong> Bezoek Google Datacenter + workshop databeheer</p>
+    <p><strong>Woensdag:</strong> Programmeren robot (Arduino IDE) — KTA Brugge</p>
+    <p><strong>Donderdag:</strong> Bezoek VIVES campus + IoT-lab sessie</p>
+    <p><strong>Vrijdag:</strong> Workshop voor andere leerlingen + eindpresentatie</p>
+
+    <hr class="charter-divider">
+
+    <h3>Budget</h3>
+    <p>Totaal geschatte kost: <strong>€ 131,50</strong> van het beschikbare budget van <strong>€ 500</strong>. Grootste kostenpost is het Arduino-materiaal (€ 70). Verplaatsingen zijn goedkoop dankzij fiets en dagpas De Lijn. Bezoeken aan Google en VIVES zijn gratis op aanvraag.</p>
+
+    <hr class="charter-divider">
+
+    <h3>Waarom is dit de ideale APDA-GWP?</h3>
+    <p>Dit project raakt alle pijlers van APDA: <strong>applicatieontwikkeling</strong> (robot programmeren), <strong>databeheer</strong> (Google Datacenter), <strong>hardware-software integratie</strong> (Arduino) en <strong>professionele context</strong> (bedrijfsbezoeken, gastlezingen). Bovendien train ik vaardigheden die je niet uit een handboek leert: plannen, budgetteren, communiceren met bedrijven en kennis doorgeven aan anderen.</p>
+
+  </div>
+</section>
+
+<!-- TECH -->
+<section class="section surf-bg">
+  <p class="section-label">08 · Technologie</p>
+  <h2>Tools & technieken</h2>
+  <p style="color:var(--mu);max-width:560px;line-height:1.72;font-size:.93rem">Een overzicht van alle tools en technologieën die aan bod komen tijdens de GWP-week.</p>
+  <div class="tech-grid">
+    <span class="tech-tag">Arduino IDE</span>
+    <span class="tech-tag">C++ (Arduino)</span>
+    <span class="tech-tag">Robotica & hardware</span>
+    <span class="tech-tag">Sensoren & actuatoren</span>
+    <span class="tech-tag">Databeheer</span>
+    <span class="tech-tag">IoT</span>
+    <span class="tech-tag">Tinkercad (simulator)</span>
+    <span class="tech-tag">Logica & algoritmen</span>
+    <span class="tech-tag">Debugging</span>
+    <span class="tech-tag">Projectplanning</span>
+    <span class="tech-tag">Presentatietechnieken</span>
+    <span class="tech-tag">Budgetbeheer</span>
+  </div>
+</section>
+
+<footer>
+  <span>Lukas Martens · GWP APDA · Droom-week Brugge</span>
+  <span>Cultuur & Expressie · 3de graad</span>
+</footer>
+
+</body>
+</html>
